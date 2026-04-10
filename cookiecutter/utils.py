@@ -99,8 +99,15 @@ def create_tmp_repo_dir(repo_dir: Path | str) -> Path:
     return Path(new_dir)
 
 
-def create_env_with_context(context: dict[str, Any]) -> StrictEnvironment:
+def create_env_with_context(
+    context: dict[str, Any], *, allow_template_extensions: bool = True
+) -> StrictEnvironment:
     """Create a jinja environment using the provided context."""
     envvars = context.get('cookiecutter', {}).get('_jinja2_env_vars', {})
 
-    return StrictEnvironment(context=context, keep_trailing_newline=True, **envvars)
+    return StrictEnvironment(
+        context=context,
+        keep_trailing_newline=True,
+        allow_template_extensions=allow_template_extensions,
+        **envvars,
+    )

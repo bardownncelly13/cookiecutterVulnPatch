@@ -485,6 +485,24 @@ def test_local_extension(tmpdir, cli_runner) -> None:
     assert 'FOOBAR' in content
 
 
+def test_local_extension_requires_hook_consent(tmpdir, cli_runner) -> None:
+    """Template-defined extensions should be blocked when hooks are disabled."""
+    output_dir = str(tmpdir.mkdir('output'))
+    template_path = 'tests/test-extensions/local_extension/'
+
+    result = cli_runner(
+        '--no-input',
+        '--default-config',
+        '--accept-hooks=no',
+        '--output-dir',
+        output_dir,
+        template_path,
+    )
+
+    assert result.exit_code == 1
+    assert 'Template-defined extensions are disabled' in result.output
+
+
 def test_local_extension_not_available() -> None:
     """Test handling of included but unavailable local extension."""
     context = {'cookiecutter': {'_extensions': ['foobar']}}

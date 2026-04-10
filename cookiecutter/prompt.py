@@ -282,7 +282,10 @@ def prompt_choice_for_config(
 
 
 def prompt_for_config(
-    context: dict[str, Any], no_input: bool = False
+    context: dict[str, Any],
+    no_input: bool = False,
+    *,
+    allow_template_extensions: bool = True,
 ) -> OrderedDict[str, Any]:
     """Prompt user to enter a new config.
 
@@ -290,7 +293,9 @@ def prompt_for_config(
     :param no_input: Do not prompt for user input and use only values from context.
     """
     cookiecutter_dict = OrderedDict([])
-    env = create_env_with_context(context)
+    env = create_env_with_context(
+        context, allow_template_extensions=allow_template_extensions
+    )
     prompts = context['cookiecutter'].pop('__prompts__', {})
 
     # First pass: Handle simple and raw variables, plus choices.
@@ -364,7 +369,11 @@ def prompt_for_config(
 
 
 def choose_nested_template(
-    context: dict[str, Any], repo_dir: Path | str, no_input: bool = False
+    context: dict[str, Any],
+    repo_dir: Path | str,
+    no_input: bool = False,
+    *,
+    allow_template_extensions: bool = True,
 ) -> str:
     """Prompt user to select the nested template to use.
 
@@ -374,7 +383,9 @@ def choose_nested_template(
     :returns: Path to the selected template.
     """
     cookiecutter_dict: OrderedDict[str, Any] = OrderedDict([])
-    env = create_env_with_context(context)
+    env = create_env_with_context(
+        context, allow_template_extensions=allow_template_extensions
+    )
     prefix = ""
     prompts = context['cookiecutter'].pop('__prompts__', {})
     key = "templates"

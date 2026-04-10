@@ -155,6 +155,15 @@ class UnknownExtension(CookiecutterException):
     """
 
 
+class TemplateExtensionPermissionDenied(CookiecutterException):
+    """
+    Exception for template-defined extensions when code execution is disabled.
+
+    Raised when a template requests custom `_extensions` but the caller has
+    disabled template code execution via the hook consent boundary.
+    """
+
+
 class RepositoryNotFound(CookiecutterException):
     """
     Exception for missing repo.

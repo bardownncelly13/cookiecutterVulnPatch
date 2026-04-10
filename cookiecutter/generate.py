@@ -348,7 +348,9 @@ def generate_files(
     """
     context = context or OrderedDict([])
 
-    env = create_env_with_context(context)
+    env = create_env_with_context(
+        context, allow_template_extensions=accept_hooks
+    )
 
     template_dir = find_template(repo_dir, env)
     logger.debug('Generating project from %s...', template_dir)

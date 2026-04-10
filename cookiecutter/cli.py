@@ -28,6 +28,7 @@ from cookiecutter.exceptions import (
     OutputDirExistsException,
     RepositoryCloneFailed,
     RepositoryNotFound,
+    TemplateExtensionPermissionDenied,
     UndefinedVariableInTemplate,
     UnknownExtension,
 )
@@ -239,6 +240,7 @@ def main(
         InvalidModeException,
         FailedHookException,
         UnknownExtension,
+        TemplateExtensionPermissionDenied,
         InvalidZipRepository,
         RepositoryNotFound,
         RepositoryCloneFailed,

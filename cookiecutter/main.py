@@ -142,7 +142,12 @@ def cookiecutter(
 
     with import_patch:
         if {"template", "templates"} & set(context["cookiecutter"].keys()):
-            nested_template = choose_nested_template(context, repo_dir, no_input)
+            nested_template = choose_nested_template(
+                context,
+                repo_dir,
+                no_input,
+                allow_template_extensions=accept_hooks,
+            )
             return cookiecutter(
                 template=nested_template,
                 checkout=checkout,
@@ -161,7 +166,11 @@ def cookiecutter(
             )
         if context_for_prompting['cookiecutter']:
             context['cookiecutter'].update(
-                prompt_for_config(context_for_prompting, no_input)
+                prompt_for_config(
+                    context_for_prompting,
+                    no_input,
+                    allow_template_extensions=accept_hooks,
+                )
             )
 
     logger.debug('context is %s', context)

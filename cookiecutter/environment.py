@@ -6,7 +6,10 @@ from typing import Any
 
 from jinja2 import Environment, StrictUndefined
 
-from cookiecutter.exceptions import UnknownExtension
+from cookiecutter.exceptions import (
+    TemplateExtensionPermissionDenied,
+    UnknownExtension,
+)
 
 
 class ExtensionLoaderMixin:
@@ -16,7 +19,13 @@ class ExtensionLoaderMixin:
     the next parent class in line of the child.
     """
 
-    def __init__(self, *, context: dict[str, Any] | None = None, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        *,
+        context: dict[str, Any] | None = None,
+        allow_template_extensions: bool = True,
+        **kwargs: Any,
+    ) -> None:
         """Initialize the Jinja2 Environment object while loading extensions.
 
         Does the following:
@@ -34,7 +43,9 @@ class ExtensionLoaderMixin:
             'cookiecutter.extensions.TimeExtension',
             'cookiecutter.extensions.UUIDExtension',
         ]
-        extensions = default_extensions + self._read_extensions(context)
+        extensions = default_extensions + self._read_extensions(
+            context, allow_template_extensions
+        )
 
         try:
             super().__init__(extensions=extensions, **kwargs)  # type: ignore[call-arg]
@@ -42,7 +53,9 @@ class ExtensionLoaderMixin:
             msg = f'Unable to load extension: {err}'
             raise UnknownExtension(msg) from err
 
-    def _read_extensions(self, context: dict[str, Any]) -> list[str]:
+    def _read_extensions(
+        self, context: dict[str, Any], allow_template_extensions: bool
+    ) -> list[str]:
         """Return list of extensions as str to be passed on to the Jinja2 env.
 
         If context does not contain the relevant info, return an empty
@@ -53,6 +66,12 @@ class ExtensionLoaderMixin:
         except KeyError:
             return []
         else:
+            if extensions and not allow_template_extensions:
+                msg = (
+                    "Template-defined extensions are disabled because hooks/code "
+                    "execution were not accepted."
+                )
+                raise TemplateExtensionPermissionDenied(msg)
             return [str(ext) for ext in extensions]
 
 
